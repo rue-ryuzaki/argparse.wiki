@@ -17,6 +17,17 @@ Download the latest version [![GitHub releases](https://img.shields.io/github/re
 ```cpp-argparse-dev``` [MacPorts](https://ports.macports.org/port/cpp-argparse-dev)
 
 .deb and .rpm packages will install argparse to the /usr/include folder (full path: /usr/include/argparse/argparse.hpp)
+### CMake support as a git submodule
+You can add this library as a git submodule in third parties:
+```sh
+git submodule add https://github.com/rue-ryuzaki/argparse third_party/argparse
+```
+and in main CMakeLists.txt
+```cmake
+add_subdirectory(third_party/argparse)
+...
+target_link_libraries(${PROJECT_NAME} argparse)
+```
 ### Include header
 ```cpp
 #include <argparse/argparse.hpp>
@@ -1086,6 +1097,19 @@ Handle value ''
 Handle value ''
 ```
 Note: Empty strings converts to ```false``` and non-empty strings converts to ```true```.
+### Format specifiers
+Supported Argument format specifiers:
+
+- ```%(choices)s```
+- ```%(const)s```
+- ```%(default)s```
+- ```%(dest)s```
+- ```%(help)s```
+- ```%(metavar)s```
+- ```%(nargs)s```
+- ```%(option_strings)s```
+- ```%(required)s```
+- ```%(type)s```
 ## The parse_args() method
 **ArgumentParser::parse_args(args, namespace)**
 

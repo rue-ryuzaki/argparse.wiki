@@ -1595,7 +1595,9 @@ A useful override of this method is one that treats each space-separated word as
 class MyArgumentParser : public argparse::ArgumentParser
 {
 public:
-    virtual inline std::vector<std::string>
+    using argparse::ArgumentParser::ArgumentParser;
+
+    inline std::vector<std::string>
     convert_arg_line_to_args(std::string const& arg_line) const override
     {
         char delim = ' ';
@@ -1618,6 +1620,12 @@ public:
         return result;
     }
 };
+...
+// create custom parser
+MyArgumentParser parser(argc, argv);
+// next, edit parser's parameters / add arguments
+parser.description("this program uses custom ArgumentParser");
+parser.add_argument("-f", "--foo").help("foo help");
 ```
 ### Exiting methods
 **ArgumentParser::exit(status = 0, message = "")**
@@ -1627,7 +1635,9 @@ This method terminates the program, exiting with the specified status and, if gi
 class ErrorCatchingArgumentParser : public argparse::ArgumentParser
 {
 public:
-    virtual void exit(int status, std::string const& message) const override
+    using argparse::ArgumentParser::ArgumentParser;
+
+    void exit(int status, std::string const& message) const override
     {
         if (status) {
             throw std::logic_error("Exiting because of an error: " + message);
@@ -1635,6 +1645,12 @@ public:
         argparse::ArgumentParser::exit(status);
     }
 };
+...
+// create custom parser
+ErrorCatchingArgumentParser parser(argc, argv);
+// next, edit parser's parameters / add arguments
+parser.description("this program uses custom ArgumentParser");
+parser.add_argument("-f", "--foo").help("foo help");
 ```
 **ArgumentParser::error(message)**
 

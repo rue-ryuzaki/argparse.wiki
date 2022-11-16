@@ -1286,21 +1286,35 @@ Example how to use custom type:
 
 struct Coord
 {
-    int x;
-    int y;
-    int z;
+    Coord()
+        : x(),
+          y(),
+          z()
+    { }
 
-    void print()
+    explicit Coord(int x, int y, int z)
+        : x(x),
+          y(y),
+          z(z)
+    { }
+
+    inline void print() const
     {
         std::cout << "x=" << x << ";y=" << y << ";z=" << z << std::endl;
     }
+
+    int x;
+    int y;
+    int z;
 };
-std::istream& operator >>(std::istream& is, Coord& c)
+
+inline std::istream& operator >>(std::istream& is, Coord& c)
 {
     is >> c.x >> c.y >> c.z;
     return is;
 }
-std::ostream& operator <<(std::ostream& os, Coord const& c)
+
+inline std::ostream& operator <<(std::ostream& os, Coord const& c)
 {
     os << c.x << " " << c.y << " " << c.z;
     return os;
@@ -1308,12 +1322,13 @@ std::ostream& operator <<(std::ostream& os, Coord const& c)
 
 int main(int argc, char* argv[])
 {
-    auto parser = argparse::ArgumentParser(argc, argv);
-    parser.add_argument("--coord").nargs(3).help("coord help");
-    parser.add_argument("--const_coord").action("store_const").default_value(Coord{0, 0, 0})
-            .const_value(Coord{1, 1, 1}).help("const coord help");
+    auto parser = argparse::ArgumentParser();
+    // it's recommended to pass each custom type value in quotes: 'value1 value2 ...'
+    parser.add_argument("--coord").help("coord help");
+    parser.add_argument("--const_coord").action("store_const").default_value(Coord(0, 0, 0))
+            .const_value(Coord(1, 1, 1)).help("const coord help");
 
-    auto const args = parser.parse_args({ "--coord", "1", "2", "3" });
+    auto const args = parser.parse_args("--coord='1 2 3'");
 
     auto c = args.get<Coord>("coord");
     c.print();

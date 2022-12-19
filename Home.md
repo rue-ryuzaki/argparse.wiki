@@ -744,6 +744,109 @@ std::cout << parser.parse_args({ "--version" }) << std::endl;
 ```
 PROG 2.0
 ```
+- "language" (since v1.7.1) - This stores language value, which is used for help printing. Also, help messages can be specified for each language.
+```cpp
+#include <iostream>
+
+#include <argparse/argparse.hpp>
+
+int main(int argc, char* argv[])
+{
+    auto parser = argparse::ArgumentParser(argc, argv)
+            .prog("prog")
+            .add_help(false)
+            .description("description")
+            .description("la description", "fr")
+            .description("beschreibung", "de")
+            .description("popis", "cz")
+            .optionals_title("arguments facultatifs", "fr")
+            .optionals_title("optionale argumente", "de")
+            .optionals_title("volitelné argumenty", "cz")
+            .epilog("epilog")
+            .epilog("épilogue", "fr")
+            .epilog("epilog", "de")
+            .epilog("epilog", "cz");
+    parser.add_argument("-h", "--help")
+            .action(argparse::help)
+            .help("show this help message and exit")
+            .help("afficher ce message d'aide et quitter", "fr")
+            .help("diese hilfemeldung anzeigen und beenden", "de")
+            .help("zobrazit tuto nápovědu a odejít", "cz");
+    parser.add_argument("-l", "--lang")
+            .action(argparse::language)
+            .choices({ "fr", "de", "cz" })
+            .help("set language")
+            .help("définir la langue", "fr")
+            .help("sprache einstellen", "de")
+            .help("nastavit jazyk", "cz");
+    parser.add_argument("--foo")
+            .help("foo help")
+            .help("foo aider", "fr")
+            .help("foo hilfe", "de")
+            .help("foo pomoc", "cz");
+
+    parser.parse_args();
+
+    return 0;
+}
+```
+```
+// default usage
+./a.out -h
+usage: prog [-h] [-l {fr,de,cz}] [--foo FOO]
+
+description
+
+options:
+  -h, --help            show this help message and exit
+  -l {fr,de,cz}, --lang {fr,de,cz}
+                        set language
+  --foo FOO             foo help
+
+epilog
+
+// -l fr
+./a.out -l fr -h
+usage: prog [-h] [-l {fr,de,cz}] [--foo FOO]
+
+la description
+
+arguments facultatifs:
+  -h, --help            afficher ce message d'aide et quitter
+  -l {fr,de,cz}, --lang {fr,de,cz}
+                        définir la langue
+  --foo FOO             foo aider
+
+épilogue
+
+// -l de
+./a.out -l de -h
+usage: prog [-h] [-l {fr,de,cz}] [--foo FOO]
+
+beschreibung
+
+optionale argumente:
+  -h, --help            diese hilfemeldung anzeigen und beenden
+  -l {fr,de,cz}, --lang {fr,de,cz}
+                        sprache einstellen
+  --foo FOO             foo hilfe
+
+epilog
+
+// -l cz
+./a.out -l cz -h
+usage: prog [-h] [-l {fr,de,cz}] [--foo FOO]
+
+popis
+
+volitelné argumenty:
+  -h, --help            zobrazit tuto nápovědu a odejít
+  -l {fr,de,cz}, --lang {fr,de,cz}
+                        nastavit jazyk
+  --foo FOO             foo pomoc
+
+epilog
+```
 - argparse::BooleanOptionalAction - The ```BooleanOptionalAction``` is available in argparse and adds support for boolean actions such as ```--foo``` and ```--no-foo```:
 ```cpp
 auto parser = argparse::ArgumentParser();

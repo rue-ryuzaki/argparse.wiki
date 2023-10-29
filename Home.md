@@ -560,10 +560,6 @@ By default, usage and argument help messages are aligned to the terminal width (
 Note:
 If you don't want to use terminal size auto-detection feature (for example to avoid using platform specific header files, namely <Windows.h> on OS Windows), define ```ARGPARSE_DISABLE_TERMINAL_SIZE_DETECTION``` before ```#include <argparse/argparse.hpp>``` or add ```-DARGPARSE_DISABLE_TERMINAL_SIZE_DETECTION``` to compile options.
 ### handle
-- ArgumentParser::handle(std::function<void()> func)
-
-Called when the parser is executed.
-
 - ArgumentParser::handle(std::function<void(std::string const&)> func)
 
 Called when the parser is executed and passed the name (for subparsers) or prog (for main parser) of the [ArgumentParser](#argumentparser-objects).
@@ -584,7 +580,7 @@ int main(int argc, char const* const argv[])
     auto& subparsers = parser.add_subparsers().help("sub-command help");
     
     auto& parser_a = subparsers.add_parser("a").help("a help")
-            .handle([] () { std::cout << "Parser A handle" << std::endl; });
+            .handle([] (std::string const&) { std::cout << "Parser A handle" << std::endl; });
     parser_a.add_argument("bar").help("bar help");
     
     auto& parser_b = subparsers.add_parser("b").help("b help")
@@ -1201,17 +1197,6 @@ Namespace(bar='XXX')
 ### implicit_value
 This is an alternative for the [const_value](#const_value) for optional arguments (```const_value``` works only for ```nargs("?")```, ```implicit_value``` works with ```nargs("?")``` and ```nargs("*")```)
 ### handle
-- Argument::handle(std::function<void()> func)
-Called when the argument is present. Preferably for value-independent arguments (Action: "store_true", "store_false", "count", argparse::BooleanOptionalAction)
-```cpp
-auto parser = argparse::ArgumentParser();
-parser.add_argument("--foo").action("store_true")
-        .handle([] () { std::cout << "Foo handle" << std::endl; });
-parser.parse_args("--foo");
-```
-```
-Foo handle
-```
 - Argument::handle(std::function<void(std::string const&)> func)
 Called when the argument is present and passed the value of the argument. Preferably for value-dependent arguments (Action: "store", "store_const", "append", "append_const" or "extend")
 

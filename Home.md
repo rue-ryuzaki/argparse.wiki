@@ -1003,7 +1003,7 @@ The parser reads command-line arguments in as simple strings. The type function 
 | int | int | int, stl_container< int > |
 | float | float | float, stl_container< float > |
 | double | double | double, stl_container< double > |
-| std::string, std::string_view | std::string | std::string, std::string_view, stl_container< std::string > |
+| std::string | std::string | std::string, stl_container< std::string > |
 | std::pair< T, U > | std::pair< T, U > | std::pair< T, U >, stl_map< T, U >, stl_container< std::pair< T, U > > |
 | std::tuple< ... > | std::tuple< ... > | std::tuple< ... >, stl_container< std::tuple< ... > > |
 | stl_container< T > | T | T, stl_container< T > |
@@ -1391,11 +1391,11 @@ if (args.exists("baz")) {
 }
 ```
 Supported types:
-- base types (bool, integral types, floating point types, std::string, std::string_view (since C++17))
+- base types (bool, integral types, floating point types, std::string)
 - byte types (char, signed/unsigned char, int8_t, uint8_t, std::byte (since C++17), char8_t (since C++20))
 - containers (std::array (since C++11), std::deque, std::forward_list (since C++11), std::list, std::multiset, std::priority_queue, std::queue, std::set, std::stack, std::vector, std::unordered_multiset (since C++11), std::unordered_set (since C++11))
 - containers with std::pair/std::tuple (since C++11)
-- 2 dimensional containers (std::deque, std::list, std::vector with another containers or queues)
+- 2 dimensional containers
 - mapped types (std::map, std::multimap, std::unordered_map (since C++11), std::unordered_multimap (since C++11))
 - std::pair
 - std::tuple (since C++11)

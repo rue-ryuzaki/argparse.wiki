@@ -648,6 +648,7 @@ Same as in python's argparse:
 - [help](#help) - A brief description of what the argument does.
 - [metavar](#metavar) - A name for the argument in usage messages.
 - [dest](#dest) - The name of the attribute to be added to the object returned by [parse_args()](#the-parse_args-method).
+- [deprecated](#deprecated) - Whether or not use of the argument is deprecated.
 
 Aditional parameters of current argparse:
 - [implicit_value](#implicit_value) - The implicit value of the argument, if the argument is present and if it is not read any value from command line.
@@ -1194,6 +1195,19 @@ std::cout << parser.parse_args("--foo XXX") << std::endl;
 ```
 Namespace(bar='XXX')
 ```
+### deprecated
+During a project’s lifetime, some arguments may need to be removed from the command line. Before removing them, you should inform your users that the arguments are deprecated and will be removed. The deprecated keyword argument of ```add_argument()```, which defaults to ```false```, specifies if the argument is deprecated and will be removed in the future. For arguments, if deprecated is ```true```, then a warning will be printed to std::cerr when the argument is used:
+```cpp
+auto parser = argparse::ArgumentParser().prog("snake");
+parser.add_argument("--legs").default_value<int>(0).deprecated(true);
+std::cout << parser.parse_args({}) << std::endl;
+std::cout << parser.parse_args({"--legs", "4"}) << std::endl;
+```
+```
+Namespace(legs='0')
+snake: warning: option '--legs' is deprecated
+Namespace(legs='4')
+```
 ### implicit_value
 This is an alternative for the [const_value](#const_value) for optional arguments (```const_value``` works only for ```nargs("?")```, ```implicit_value``` works with ```nargs("?")``` and ```nargs("*")```)
 ### handle
@@ -1556,7 +1570,7 @@ subcommands:
 
   {foo,bar}   additional help
 ```
-Furthermore, ```add_parser``` supports an additional ```aliases``` argument, which allows multiple strings to refer to the same subparser. This example, like ```svn```, aliases ```co``` as a shorthand for ```checkout```:
+Furthermore, ```add_parser()``` supports an additional ```aliases``` argument, which allows multiple strings to refer to the same subparser. This example, like ```svn```, aliases ```co``` as a shorthand for ```checkout```:
 ```cpp
 auto parser = argparse::ArgumentParser();
 auto& subparsers = parser.add_subparsers();
@@ -1566,6 +1580,18 @@ std::cout << parser.parse_args({ "co", "bar" }) << std::endl;
 ```
 ```
 Namespace(foo='bar')
+```
+```add_parser()``` supports also an additional ```deprecated``` argument, which allows to deprecate the subparser.
+```cpp
+auto parser = argparse::ArgumentParser().prog("chicken");
+auto& subparsers = parser.add_subparsers();
+auto& run = subparsers.add_parser("run");
+auto& fly = subparsers.add_parser("fly").deprecated(true);
+std::cout << parser.parse_args({ "fly" }) << std::endl;
+```
+```
+chicken: warning: command 'fly' is deprecated
+Namespace()
 ```
 If it is necessary to check the name of the subparser that was invoked, the ```dest``` setter function to the [add_subparsers()](#sub-commands) call will work:
 ```cpp

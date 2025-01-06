@@ -157,6 +157,7 @@ Same as in python's argparse:
 - [add_help](#add_help) - Add a -h/--help option to the parser (default: ```true```)
 - [allow_abbrev](#allow_abbrev) - Allows long options to be abbreviated if the abbreviation is unambiguous. (default: ```true```)
 - [exit_on_error](#exit_on_error) - Determines whether or not ArgumentParser exits with error info when an error occurs. (default: ```true```)
+- [suggest_on_error](#suggest_on_error) - Enables suggestions for mistyped argument choices and subparser names (default: ```false```)
 
 Aditional parameters of current argparse:
 - [have_env / get_env](#environment-variables) - Check if environment variable exists / get value (from envp[])
@@ -537,6 +538,20 @@ try {
 ```
 ```
 Catching an error
+```
+### suggest_on_error
+By default, when a user passes an invalid argument choice or subparser name, [ArgumentParser](#argumentparser-objects) will exit with error info and list the permissible argument choices (if specified) or subparser names as part of the error message.
+
+If the user would like to enable suggestions for mistyped argument choices and subparser names, the feature can be enabled by setting suggest_on_error to ```true```. Note that this only applies for arguments when the choices specified are strings:
+```cpp
+auto parser = argparse::ArgumentParser().suggest_on_error(true);
+parser.add_argument("--action").choices("sum", "max");
+parser.add_argument("integers").metavar("N").nargs("+").help("an integer for the accumulator");
+parser.parse_args("--action sumn 1 2 3");
+```
+```
+usage: untitled [-h] [--action {sum,max}] N [N ...]
+untitled: error: argument --action: invalid choice: 'sumn', maybe you meant 'sum'? (choose from 'sum', 'max')
 ```
 ### environment variables
 [ArgumentParser](#argumentparser-objects) can hold environment variables (from envp[]) and have ```have_env``` and ```get_env``` functions to work with them
@@ -1004,7 +1019,7 @@ The parser reads command-line arguments in as simple strings. The type function 
 | int | int | int, stl_container< int > |
 | float | float | float, stl_container< float > |
 | double | double | double, stl_container< double > |
-| std::string | std::string | std::string, stl_container< std::string > |
+| std::string, std::string_view | std::string | std::string, std::string_view, stl_container< std::string > |
 | std::pair< T, U > | std::pair< T, U > | std::pair< T, U >, stl_map< T, U >, stl_container< std::pair< T, U > > |
 | std::tuple< ... > | std::tuple< ... > | std::tuple< ... >, stl_container< std::tuple< ... > > |
 | stl_container< T > | T | T, stl_container< T > |
@@ -1405,7 +1420,7 @@ if (args.exists("baz")) {
 }
 ```
 Supported types:
-- base types (bool, integral types, floating point types, std::string)
+- base types (bool, integral types, floating point types, std::string, std::string_view (since C++17))
 - byte types (char, signed/unsigned char, int8_t, uint8_t, std::byte (since C++17), char8_t (since C++20))
 - containers (std::array (since C++11), std::deque, std::forward_list (since C++11), std::list, std::multiset, std::priority_queue, std::queue, std::set, std::stack, std::vector, std::unordered_multiset (since C++11), std::unordered_set (since C++11))
 - containers with std::pair/std::tuple (since C++11)
@@ -1510,7 +1525,7 @@ std::cout << parser.parse_args({ "--foo", "b", "--baz", "Z" }) << std::endl;
 Namespace(foo=false, bar='12')
 Namespace(foo=true, baz='Z')
 ```
-Note that the object returned by parse_args() will only contain attributes for the main parser and the subparser that was selected by the command line (and not any other subparsers). So in the example above, when the ```a``` command is specified, only the ```foo``` and ```bar``` attributes are present, and when the ```b``` command is specified, only the ```foo``` and ```baz``` attributes are present.
+Note that the object returned by [parse_args()](#the-parse_args-method) will only contain attributes for the main parser and the subparser that was selected by the command line (and not any other subparsers). So in the example above, when the ```a``` command is specified, only the ```foo``` and ```bar``` attributes are present, and when the ```b``` command is specified, only the ```foo``` and ```baz``` attributes are present.
 
 Similarly, when a help message is requested from a subparser, only the help for that particular parser will be printed. The help message will not include parent parser or sibling parser messages. (A help message for each subparser command, however, can be given by supplying to the ```help``` setter function to add_parser() as above.)
 ```cpp
@@ -1593,7 +1608,46 @@ std::cout << parser.parse_args({ "fly" }) << std::endl;
 chicken: warning: command 'fly' is deprecated
 Namespace()
 ```
-If it is necessary to check the name of the subparser that was invoked, the ```dest``` setter function to the [add_subparsers()](#sub-commands) call will work:
+One particularly effective way of handling subcommands is to combine the use of the [add_subparsers()](#sub-commands) method with calls to ```set_defaults_func()``` so that each subparser knows which function it should execute. For example:
+```cpp
+void foo(argparse::Namespace const& args)
+{
+    std::cout << args.get<int>("x") * args.get<float>("y") << std::endl;
+}
+...
+auto bar = [] (argparse::Namespace const& args)
+{
+    std::cout << "((" << args.get<std::string>("z") << "))" << std::endl;
+};
+...
+// create the top-level parser
+auto parser = argparse::ArgumentParser();
+auto& subparsers = parser.add_subparsers().required(true);
+
+// create the parser for the "foo" command
+auto& parser_foo = subparsers.add_parser("foo");
+parser_foo.add_argument("-x").default_value<int>(1);
+parser_foo.add_argument("y").type<float>();
+parser_foo.set_defaults_func(foo);
+
+// create the parser for the "bar" command
+auto& parser_bar = subparsers.add_parser("bar");
+parser_bar.add_argument("z");
+parser_bar.set_defaults_func(bar);
+
+// parse the args and call whatever function was selected
+auto args = parser.parse_args("foo 1 -x 2");
+args.func(args);
+
+// parse the args and call whatever function was selected
+args = parser.parse_args("bar XYZYX");
+args.func(args);
+```
+```
+2
+((XYZYX))
+```
+This way, you can let [parse_args()](#the-parse_args-method) do the job of calling the appropriate function after argument parsing is complete. Associating functions with actions like this is typically the easiest way to handle the different actions for each of your subparsers. However, if it is necessary to check the name of the subparser that was invoked, the ```dest``` setter function to the [add_subparsers()](#sub-commands) call will work:
 ```cpp
 auto parser = argparse::ArgumentParser();
 auto& subparsers = parser.add_subparsers().dest("subparser_name");
@@ -1666,7 +1720,7 @@ Namespace(foo=false, bar=false)
 usage: PROG [-h] [--foo | --bar]
 PROG: error: argument --bar: not allowed with argument --foo
 ```
-The add_mutually_exclusive_group() method also accepts a required argument, to indicate that at least one of the mutually exclusive arguments is required:
+The [add_mutually_exclusive_group()](#mutual-exclusion) method also accepts a ```required``` argument, to indicate that at least one of the mutually exclusive arguments is required:
 ```cpp
 auto parser = argparse::ArgumentParser("PROG");
 auto& group = parser.add_mutually_exclusive_group(true);
@@ -1677,7 +1731,27 @@ group.add_argument("--bar").action("store_false");
 usage: PROG [-h] (--foo | --bar)
 PROG: error: one of the arguments --foo --bar is required
 ```
-Note that currently mutually exclusive argument groups do not support the title and description arguments of add_argument_group().
+Note that currently mutually exclusive argument groups do not support the ```title``` and ```description``` arguments of [add_argument_group()](#argument-groups). However, a mutually exclusive group can be added to an argument group that has a title and description. For example:
+```cpp
+auto parser = argparse::ArgumentParser("PROG");
+auto& group = parser.add_argument_group("Group title", "Group description");
+auto& exclusive_group = group.add_mutually_exclusive_group(true);
+exclusive_group.add_argument("--foo").help("foo help");
+exclusive_group.add_argument("--bar").help("bar help");
+parser.print_help();
+```
+```
+usage: PROG [-h] (--foo FOO | --bar BAR)
+
+options:
+  -h, --help  show this help message and exit
+
+Group title:
+  Group description
+
+  --foo FOO   foo help
+  --bar BAR   bar help
+```
 ### Parser defaults
 **ArgumentParser.set_defaults(pairs)**
 

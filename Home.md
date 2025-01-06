@@ -26,11 +26,23 @@ and in main CMakeLists.txt
 ```cmake
 add_subdirectory(third_party/argparse)
 ...
-target_link_libraries(${PROJECT_NAME} argparse)
+target_link_libraries(${PROJECT_NAME} argparse::argparse)
 ```
 ### Include header
 ```cpp
 #include <argparse/argparse.hpp>
+```
+### Static library
+Since the library is initially supplied as a single file, the compilation time of translation units with it can be large. To reduce compilation time, you can pre-compile the library into a static library. To do this, in CMakeFiles.txt before add the sub-project, you should set ```ARGPARSE_STATIC``` ```ON``` and link with ```argparse_static```:
+```cmake
+set(ARGPARSE_STATIC ON CACHE BOOL "" FORCE)
+add_subdirectory(third_party/argparse)
+...
+target_link_libraries(${PROJECT_NAME} argparse::argparse_static)
+```
+and use a declaration include header:
+```cpp
+#include <argparse/argparse_decl.hpp>
 ```
 ## Example
 ```cpp

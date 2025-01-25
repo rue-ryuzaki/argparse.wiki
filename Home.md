@@ -54,7 +54,7 @@ int main(int argc, char const* const argv[])
 {
     auto parser = argparse::ArgumentParser(argc, argv).prog("prog");
     parser.add_argument("-f", "--foo").help("FOO help").default_value("foo");
-    parser.add_argument("-b", "--bar").help("BAR help").default_value("42").type<int>();
+    parser.add_argument("-b", "--bar").help("BAR help").default_value(42);
 
     auto const args = parser.parse_args();
 
@@ -118,7 +118,7 @@ Filling an [ArgumentParser](#argumentparser-objects) with information about prog
 ```cpp
 ...
 parser.add_argument("-f", "--foo").help("FOO help").default_value("foo");
-parser.add_argument("-b", "--bar").help("BAR help").default_value("42").type<int>();
+parser.add_argument("-b", "--bar").help("BAR help").default_value(42);
 // possible alternatives (for -f/--foo argument, the same is valid for the -b/--bar argument):
 parser.add_argument({ "-f", "--foo" }).help("FOO help").default_value("foo");
 parser.add_argument(argparse::Argument("-f", "--foo").help("FOO help").default_value("foo"));
@@ -366,7 +366,7 @@ ArgumentDefaultsHelpFormatter automatically adds information about default value
 ```cpp
 auto parser = argparse::ArgumentParser("PROG")
         .formatter_class(argparse::ArgumentDefaultsHelpFormatter);
-parser.add_argument("--foo").type<int>().default_value<int>(42).help("FOO!");
+parser.add_argument("--foo").default_value(42).help("FOO!");
 parser.add_argument("bar").nargs("*").default_value("1 2 3").help("BAR!");
 parser.print_help();
 ```
@@ -1028,9 +1028,12 @@ The parser reads command-line arguments in as simple strings. The type function 
 | Argument::type | Basic type | Namespace::get |
 |----------------|------------|----------------|
 | bool | bool | bool, stl_container< bool > |
+| char | char | char, stl_container< char > |
+| short | int | short, stl_container< short > |
 | int | int | int, stl_container< int > |
+| long | int | long, stl_container< long > |
 | float | float | float, stl_container< float > |
-| double | double | double, stl_container< double > |
+| double | float | double, stl_container< double > |
 | std::string, std::string_view | std::string | std::string, std::string_view, stl_container< std::string > |
 | std::pair< T, U > | std::pair< T, U > | std::pair< T, U >, stl_map< T, U >, stl_container< std::pair< T, U > > |
 | std::tuple< ... > | std::tuple< ... > | std::tuple< ... >, stl_container< std::tuple< ... > > |
@@ -1432,15 +1435,19 @@ if (args.exists("baz")) {
 }
 ```
 Supported types:
-- base types (bool, integral types, floating point types, std::string, std::string_view (since C++17))
+- base types (bool, integer types, floating point types, std::string, std::string_view (since C++17))
 - byte types (char, signed/unsigned char, int8_t, uint8_t, std::byte (since C++17), char8_t (since C++20))
 - containers (std::array (since C++11), std::deque, std::forward_list (since C++11), std::list, std::multiset, std::priority_queue, std::queue, std::set, std::stack, std::vector, std::unordered_multiset (since C++11), std::unordered_set (since C++11))
 - containers with std::pair/std::tuple (since C++11)
 - 2 dimensional containers
+- non-own std::span<std::string const>
 - mapped types (std::map, std::multimap, std::unordered_map (since C++11), std::unordered_multimap (since C++11))
 - std::pair
 - std::tuple (since C++11)
-- custom types
+- custom types and containers with custom types
+
+Note:
+- Namespace::try_get<> don't work with non-own C++17+ types and containers (std::string_view, std::span)
 
 Example how to use custom type:
 ```cpp

@@ -170,6 +170,7 @@ Same as in python's argparse:
 - [allow_abbrev](#allow_abbrev) - Allows long options to be abbreviated if the abbreviation is unambiguous. (default: ```true```)
 - [exit_on_error](#exit_on_error) - Determines whether or not ArgumentParser exits with error info when an error occurs. (default: ```true```)
 - [suggest_on_error](#suggest_on_error) - Enables suggestions for mistyped argument choices and subparser names (default: ```false```)
+- [color](#color) - Allow color output (default: ```true```)
 
 Aditional parameters of current argparse:
 - [have_env / get_env](#environment-variables) - Check if environment variable exists / get value (from envp[])
@@ -564,6 +565,14 @@ parser.parse_args("--action sumn 1 2 3");
 ```
 usage: untitled [-h] [--action {sum,max}] N [N ...]
 untitled: error: argument --action: invalid choice: 'sumn', maybe you meant 'sum'? (choose from 'sum', 'max')
+```
+### color
+By default, the help message is printed in color using ANSI escape sequences. If you want plain text help messages, you can disable this in the argument parser itself by setting color to ```false```:
+```cpp
+auto parser = argparse::ArgumentParser().color(false);
+parser.add_argument("--action").choices("sum", "max");
+parser.add_argument("integers").metavar("N").nargs("+").help("an integer for the accumulator");
+parser.parse_args("--help");
 ```
 ### environment variables
 [ArgumentParser](#argumentparser-objects) can hold environment variables (from envp[]) and have ```have_env``` and ```get_env``` functions to work with them

@@ -1,4 +1,4 @@
-[![Argument Parser for C++](https://raw.githubusercontent.com/rue-ryuzaki/argparse/master/doc/argparse-logo.png)](https://github.com/rue-ryuzaki/argparse/releases)
+[![Argument Parser for C++](https://raw.githubusercontent.com/rue-ryuzaki/argparse/master/docs/argparse-logo.png)](https://github.com/rue-ryuzaki/argparse/releases)
 
 # argparse — Parser for command-line options, arguments and sub-commands
 This is the single-header C++ implementation of the python's argparse module for C++ projects.

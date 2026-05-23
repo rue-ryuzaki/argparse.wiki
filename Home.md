@@ -169,10 +169,10 @@ Same as in python's argparse:
 - [add_help](#add_help) - Add a -h/--help option to the parser (default: ```true```)
 - [allow_abbrev](#allow_abbrev) - Allows long options to be abbreviated if the abbreviation is unambiguous. (default: ```true```)
 - [exit_on_error](#exit_on_error) - Determines whether or not ArgumentParser exits with error info when an error occurs. (default: ```true```)
-- [suggest_on_error](#suggest_on_error) - Enables suggestions for mistyped argument choices and subparser names (default: ```false```)
+- [suggest_on_error](#suggest_on_error) - Enables suggestions for mistyped argument choices and subparser names (default: ```true```)
 - [color](#color) - Allow color output (default: ```true```)
 
-Aditional parameters of current argparse:
+Additional parameters of current argparse:
 - [have_env / get_env](#environment-variables) - Check if environment variable exists / get value (from envp[])
 - [output_width](#output_width) - The width of usage and help output (default: auto-detected or 80, min 33)
 - [handle](#handle) - A handler to be called when the ArgumentParser starts or finishes parsing.
@@ -686,7 +686,7 @@ Same as in python's argparse:
 - [dest](#dest) - The name of the attribute to be added to the object returned by [parse_args()](#the-parse_args-method).
 - [deprecated](#deprecated) - Whether or not use of the argument is deprecated.
 
-Aditional parameters of current argparse:
+Additional parameters of current argparse:
 - [implicit_value](#implicit_value) - The implicit value of the argument, if the argument is present and if it is not read any value from command line.
 - [handle](#handle-1) - A handler to be called when the argument is present.
 
@@ -911,7 +911,7 @@ volitelné argumenty:
 
 epilog
 ```
-- argparse::BooleanOptionalAction - The ```BooleanOptionalAction``` is available in argparse and adds support for boolean actions such as ```--foo``` and ```--no-foo```:
+- argparse::BooleanOptionalAction - The ```BooleanOptionalAction``` is used for handling boolean flags with positive and negative options. Adding a single argument such as ```--foo``` automatically creates both ```--foo``` and ```--no-foo``` options, storing True and False respectively:
 ```cpp
 auto parser = argparse::ArgumentParser();
 parser.add_argument("--foo").action(argparse::BooleanOptionalAction);
@@ -920,6 +920,7 @@ std::cout << parser.parse_args({ "--no-foo" }) << std::endl;
 ```
 Namespace(foo=false)
 ```
+Single-dash long options are also supported. For example, negative option ```-nofoo``` is automatically added for positive option ```-foo```. But no additional options are added for short options such as ```-f```.
 ### nargs
 ArgumentParser objects usually associate a single command-line argument with a single action to be taken. The nargs keyword argument associates a different number of command-line arguments with a single action. The supported values are:
 - ```N``` (an integer). ```N``` arguments from the command line will be gathered together into a list. For example:
@@ -1052,6 +1053,8 @@ The parser reads command-line arguments in as simple strings. The type function 
 Note: when type(std::string) are called, type value don't used for type-checking, but used by MetavarTypeHelpFormatter.
 
 Note: when ```default_value```, ```const_value``` or ```implicit_value``` are called with non-string value, type value auto-detected.
+
+The argument to type can be a callable that accepts a single string or the name of a registered type (see [register_type()](#registering-custom-types)).
 ```cpp
 auto parser = argparse::ArgumentParser();
 parser.add_argument("foo").type<std::vector<int> >(); // basic type -> int
@@ -1944,3 +1947,36 @@ std::cout << parser.parse_intermixed_args("doit 1 --foo bar 2 3") << std::endl;
 Namespace(foo='bar', cmd='doit', rest=['1', '2', '3'])
 ```
 parse_known_intermixed_args() returns a two item tuple containing the populated namespace and the list of remaining argument strings. parse_intermixed_args() raises an error if there are any remaining unparsed argument strings.
+### Registering custom types
+**ArgumentParser::register_type(value, object)**
+
+Sometimes it’s desirable to use a custom string in error messages to provide more user-friendly output. In these cases, register_type() can be used to register custom types with a parser and allow you to reference the type by their registered name instead of their callable name.
+
+The register_type() method accepts two arguments - `value`, which is the key under which the object will be registered, and `object`, the callable to be registered.
+
+The following example shows how to register a custom type with a parser:
+```cpp
+argparse::ArgumentParser parser;
+parser.register_type("hexadecimal integer", [] (std::string const& str, void* res)
+{
+    std::stringstream ss;
+    ss << std::hex << str;
+    ss >> *reinterpret_cast<int*>(res);
+    if (ss.fail() || !ss.eof()) {
+        throw argparse::TypeError("invalid 'hexadecimal integer' value: '" + str + "'");
+    }
+});
+parser.add_argument("--foo").type("hexadecimal integer");
+std::cout << parser.parse_args("--foo 0xFA").get<int>("foo") << std::endl;
+std::cout << parser.parse_args("--foo 1.2").get<int>("foo") << std::endl;
+
+
+
+parser.parse_args(['--foo', '1.2'])
+usage: PROG [-h] [--foo FOO]
+PROG: error: argument --foo: invalid 'hexadecimal integer' value: '1.2'
+```
+250
+terminate called after throwing an instance of 'argparse::TypeError'
+  what():  TypeError: invalid 'hexadecimal integer' value: '1.2'
+```

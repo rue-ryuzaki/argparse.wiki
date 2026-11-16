@@ -1,12 +1,12 @@
 [![Argument Parser for C++](https://raw.githubusercontent.com/rue-ryuzaki/argparse/master/docs/argparse-logo.png)](https://github.com/rue-ryuzaki/argparse/releases)
 
 # argparse — Parser for command-line options, arguments and sub-commands
-This is the single-header C++ implementation of the python's argparse module for C++ projects.
+This is the single-header C++ implementation of Python's argparse module for C++ projects.
 
 The argparse module makes it easy to write user-friendly command-line interfaces. The program defines what arguments it requires, and argparse will figure out how to parse those out of argv. The argparse module also automatically generates help and usage messages and issues errors when users give the program invalid arguments.
 ## Preparation
 ### Download
-Download the latest version [![GitHub releases](https://img.shields.io/github/release/rue-ryuzaki/argparse.svg)](https://github.com/rue-ryuzaki/argparse/releases) of the argparse (argparse.hpp) and put it into the 'argparse' folder in one of your indlude directories (for ex., in the 'third_party' directory).
+Download the latest version [![GitHub releases](https://img.shields.io/github/release/rue-ryuzaki/argparse.svg)](https://github.com/rue-ryuzaki/argparse/releases) of the argparse (argparse.hpp) and put it into the 'argparse' folder in one of your include directories (for ex., in the 'third_party' directory).
 
 ### Official repositories:
 
@@ -33,7 +33,7 @@ target_link_libraries(${PROJECT_NAME} argparse::argparse)
 #include <argparse/argparse.hpp>
 ```
 ### Static library
-Since the library is initially supplied as a single file, the compilation time of translation units with it can be large. To reduce compilation time, you can pre-compile the library into a static library. To do this, in CMakeFiles.txt before add the sub-project, you should set ```ARGPARSE_STATIC``` ```ON``` and link with ```argparse_static```:
+Since the library is initially supplied as a single file, the compilation time of translation units with it can be large. To reduce compilation time, you can pre-compile the library into a static library. To do this, in CMakeFiles.txt before adding the sub-project, you should set ```ARGPARSE_STATIC``` ```ON``` and link with ```argparse_static```:
 ```cmake
 set(ARGPARSE_STATIC ON CACHE BOOL "" FORCE)
 add_subdirectory(third_party/argparse)
@@ -64,7 +64,7 @@ int main(int argc, char const* const argv[])
     return 0;
 }
 ```
-it can be run at the command line and provides useful help messages:
+It can be run at the command line and provides useful help messages:
 ```
 $ ./a.out -h
 usage: prog [-h] [-f FOO] [-b BAR]
@@ -98,7 +98,7 @@ int main(int argc, char const* const argv[])
 
     // 'prog' and command line arguments will be used from argv
     auto parser = argparse::ArgumentParser(argc, argv);
-    // 'prog' can be overrided:
+    // 'prog' can be overridden:
     parser.prog("prog");
 
     // or with one line:
@@ -173,7 +173,7 @@ Same as in python's argparse:
 - [color](#color) - Allow color output (default: ```true```)
 
 Additional parameters of current argparse:
-- [have_env / get_env](#environment-variables) - Check if environment variable exists / get value (from envp[])
+- [has_env / get_env](#environment-variables) - Check if environment variable exists / get value (from envp[])
 - [output_width](#output_width) - The width of usage and help output (default: auto-detected or 80, min 33)
 - [handle](#handle) - A handler to be called when the ArgumentParser starts or finishes parsing.
 ### prog
@@ -233,7 +233,7 @@ options:
   -h, --help   show this help message and exit
   --foo [FOO]  foo help
 ```
-The default message can be overridden with by calling the ```usage()``` setter function:
+The default message can be overridden by calling the ```usage()``` setter function:
 ```cpp
 auto parser = argparse::ArgumentParser("PROG").usage("%(prog)s [options]");
 parser.add_argument("--foo").nargs("?").help("foo help");
@@ -286,7 +286,7 @@ And that's how you'd foo a bar
 ```
 As with the [description](#description), the ```epilog``` text is by default line-wrapped, but this behavior can be adjusted with the [formatter_class](#formatter_class) function.
 ### parents
-Sometimes, several parsers share a common set of arguments. Rather than repeating the definitions of these arguments, a single parser with all the shared arguments and passed to ```parents``` setter function to [ArgumentParser](#argumentparser-objects) can be used. The ```parents``` function takes a list of [ArgumentParser](#argumentparser-objects) objects, collects all the argument groups, subparsers, positional and optional actions from them, and adds these actions to the [ArgumentParser](#argumentparser-objects) object being constructed:
+Sometimes, several parsers share a common set of arguments. Rather than repeating the definitions of these arguments, you can create a single parser with all the shared arguments and pass it to the ```parents``` setter function of [ArgumentParser](#argumentparser-objects) can be used. The ```parents``` function takes a list of [ArgumentParser](#argumentparser-objects) objects, collects all the argument groups, subparsers, positional and optional actions from them, and adds these actions to the [ArgumentParser](#argumentparser-objects) object being constructed:
 ```cpp
 auto parent_parser = argparse::ArgumentParser().add_help(false);
 parent_parser.add_argument("--parent");
@@ -400,11 +400,11 @@ options:
   --foo int
 ```
 Note:
-You can use multiply types of formatting classes.
+You can use multiple types of formatting classes.
 
-since v1.6.6: By default, RawDescriptionHelpFormatter and RawTextHelpFormatter replaces tab with 4 spaces expand. You can change amount of expanding spaces by defining ```ARGPARSE_TAB_SIZE``` value before ```#include <argparse/argparse.hpp>``` or add ```-DARGPARSE_TAB_SIZE=N``` to compile options.
+since v1.6.6: By default, RawDescriptionHelpFormatter and RawTextHelpFormatter expand tabs using a 4-space tab stop by default. You can change the tab width by defining ```ARGPARSE_TAB_SIZE``` value before ```#include <argparse/argparse.hpp>``` or add ```-DARGPARSE_TAB_SIZE=N``` to compile options.
 
-since v1.8.0: By default, RawDescriptionHelpFormatter and RawTextHelpFormatter replaces tab with 4 spaces expand. You can change amount of expanding spaces by setting tab size value ```parser.formatter_class()._tab_size(N)```.
+since v1.8.0: By default, RawDescriptionHelpFormatter and RawTextHelpFormatter expand tabs using a 4-space tab stop by default. You can change the tab width by setting tab size value ```parser.formatter_class()._tab_size(N)```.
 ### prefix_chars
 Most command-line options will use ```-``` as the prefix, e.g. ```-f/--foo```. Parsers that need to support different or additional prefix characters, e.g. for options like ```+f``` or ```/foo```, may specify them using the ```prefix_chars``` setter function of the ArgumentParser:
 ```cpp
@@ -418,7 +418,7 @@ Namespace(f='X', bar='Y')
 ```
 The ```prefix_chars``` argument defaults to ```"-"```. Supplying a set of characters that does not include ```-``` will cause ```-f/--foo``` options to be disallowed.
 ### fromfile_prefix_chars
-Sometimes, for example when dealing with a particularly long argument lists, it may make sense to keep the list of arguments in a file rather than typing it out at the command line. If the ```fromfile_prefix_chars``` setter function called of the ArgumentParser, then arguments that start with any of the specified characters will be treated as files, and will be replaced by the arguments they contain. For example:
+Sometimes, for example when dealing with particularly long argument lists, it may make sense to keep the list of arguments in a file rather than typing it out at the command line. If the ```fromfile_prefix_chars``` setter function of the ArgumentParser is called, then arguments that start with any of the specified characters will be treated as files, and will be replaced by the arguments they contain. For example:
 ```
 $ cat args.txt
 -f
@@ -499,7 +499,7 @@ options:
   -h, --help  show this help message and exit
   --foo FOO   foo help
 ```
-Occasionally, it may be useful to disable the addition of this help option. This can be achieved by passing ```false``` to the ```add_help()``` setter function to [ArgumentParser](#argumentparser-objects):
+Occasionally, it may be useful to disable the addition of this help option. This can be achieved by passing ```false``` to the ```add_help()``` setter function of [ArgumentParser](#argumentparser-objects):
 ```cpp
 auto parser = argparse::ArgumentParser("PROG").add_help(false);
 parser.add_argument("--foo").help("foo help");
@@ -575,7 +575,7 @@ parser.add_argument("integers").metavar("N").nargs("+").help("an integer for the
 parser.parse_args("--help");
 ```
 ### environment variables
-[ArgumentParser](#argumentparser-objects) can hold environment variables (from envp[]) and have ```have_env``` and ```get_env``` functions to work with them
+[ArgumentParser](#argumentparser-objects) can hold environment variables (from envp[]) and have ```list_env```, ```has_env``` and ```get_env``` functions to work with them
 ```cpp
 #include <iostream>
 
@@ -584,17 +584,17 @@ parser.parse_args("--help");
 int main(int argc, char const* const argv[], char const* const envp[])
 {
     auto parser = argparse::ArgumentParser(argc, argv, envp);
-    if (parser.have_env("FOO")) {
+    if (parser.has_env("FOO")) {
         std::cout << parser.get_env("FOO") << std::endl;
     }
     return 0;
 }
 ```
 ### output_width
-By default, usage and argument help messages are aligned to the terminal width (if possible otherwise to width 80). This behavior can be changed by setting a specific value to ```output_width``` setter function (note than the minimum value is 33).
+By default, usage and argument help messages are aligned to the terminal width (if possible otherwise to width 80). This behavior can be changed by setting a specific value to ```output_width``` setter function (note that the minimum value is 33).
 
 Note:
-If you don't want to use terminal size auto-detection feature (for example to avoid using platform specific header files, namely <Windows.h> on OS Windows), define ```ARGPARSE_DISABLE_TERMINAL_SIZE_DETECTION``` before ```#include <argparse/argparse.hpp>``` or add ```-DARGPARSE_DISABLE_TERMINAL_SIZE_DETECTION``` to compile options.
+If you don't want to use terminal size auto-detection feature (for example to avoid using platform specific header files, namely `<Windows.h>` on Windows OS), define ```ARGPARSE_DISABLE_TERMINAL_SIZE_DETECTION``` before ```#include <argparse/argparse.hpp>``` or add ```-DARGPARSE_DISABLE_TERMINAL_SIZE_DETECTION``` to compile options.
 ### handle
 - ArgumentParser::handle(std::function<void(std::string const&)> func)
 
@@ -692,13 +692,13 @@ Additional parameters of current argparse:
 
 The following sections describe how each of these are used.
 ### name or flags
-The [add_argument()](#the-add_argument-method) method must know whether an optional argument, like ```-f``` or ```--foo```, or a operand argument (since v1.8.0), like an environment value ```baz=BAZ```, or a positional argument, like a list of filenames, is expected. The arguments passed to [add_argument()](#the-add_argument-method) must therefore be either a series of flags, or a simple argument name.
+The [add_argument()](#the-add_argument-method) method must know whether an optional argument, like ```-f``` or ```--foo```, or an operand argument (since v1.8.0), like an environment value ```baz=BAZ```, or a positional argument, like a list of filenames, is expected. The arguments passed to [add_argument()](#the-add_argument-method) must therefore be either a series of flags, or a simple argument name.
 
 For example, an optional argument could be created like:
 ```cpp
 parser.add_argument("-f", "--foo");
 ```
-while a operand argument could be created like (by default required = true):
+while an operand argument could be created like (by default required = true):
 ```cpp
 parser.add_argument("baz=").required(false);
 ```
@@ -708,7 +708,7 @@ parser.add_argument("bar");
 ```
 Operand argument restrictions:
 - argument can have only one flag
-- actions "store" and "language" is allowed
+- actions "store" and "language" are allowed
 - nargs is not allowed
 - const_value is not allowed
 - metavar with single value is allowed
@@ -801,7 +801,7 @@ std::cout << parser.parse_args({ "-vvv" }) << std::endl;
 Namespace(verbose=3)
 ```
 - "help" - This prints a complete help message for all the options in the current parser and then exits. By default a help action is automatically added to the parser. See [ArgumentParser](#argumentparser-objects) for details of how the output is created.
-- "version" - This expects to set a ```version``` argument in the [add_argument()](#the-add_argument-method) call, and prints version information and exits when invoked:
+- "version" - This expects a ```version``` argument to be set in the [add_argument()](#the-add_argument-method) call, and prints version information and exits when invoked:
 ```cpp
 auto parser = argparse::ArgumentParser("PROG");
 parser.add_argument("--version").action("version").version("%(prog)s 2.0");
@@ -948,7 +948,7 @@ Namespace(foo='YY', bar='XX')
 Namespace(foo='c', bar='XX')
 Namespace(foo='d', bar='d')
 ```
-- ```"*"``` (or ```zero_or_more()```). All command-line arguments present are gathered into a list. Note that it generally doesn’t make much sense to have more than one positional argument with ```nargs("*")```, but multiple optional arguments with ```nargs("*")``` is possible. For example:
+- ```"*"``` (or ```zero_or_more()```). All command-line arguments present are gathered into a list. Note that it generally doesn’t make much sense to have more than one positional argument with ```nargs("*")```, but multiple optional arguments with ```nargs("*")``` are possible. For example:
 ```cpp
 auto parser = argparse::ArgumentParser();
 parser.add_argument("--foo").nargs("*");
@@ -999,7 +999,7 @@ std::cout << parser.parse_args({ }) << std::endl;
 Namespace(foo='2')
 Namespace(foo='42')
 ```
-If the target namespace already has an attribute set, the action default will not over write it:
+If the target namespace already has an attribute set, the action default will not overwrite it:
 ```cpp
 auto parser = argparse::ArgumentParser();
 parser.add_argument("--foo").default_value(42);
@@ -1050,7 +1050,7 @@ The parser reads command-line arguments in as simple strings. The type function 
 | stl_container< T > | T | T, stl_container< T > |
 | stl_map< T, U > | std::pair< T, U > | std::pair< T, U >, stl_map< T, U >, stl_container< std::pair< T, U > > |
 
-Note: when type(std::string) are called, type value don't used for type-checking, but used by MetavarTypeHelpFormatter.
+Note: when type(std::string) is called, the type value is not used for type-checking, but used by MetavarTypeHelpFormatter.
 
 Note: when ```default_value```, ```const_value``` or ```implicit_value``` are called with non-string value, type value auto-detected.
 
@@ -1069,7 +1069,7 @@ The bool type is not recommended as a type converter. All it does is convert emp
 
 For type checkers that simply check against a fixed set of values, consider using the [choices](#choices) function instead.
 ### choices
-Some command-line arguments should be selected from a restricted set of values. These can be handled by passing a container object to the ```choices``` setter function to [add_argument()](#the-add_argument-method). When the command line is parsed, argument values will be checked, and an error message will be displayed if the argument was not one of the acceptable values:
+Some command-line arguments should be selected from a restricted set of values. These can be handled by passing a container object to the ```choices``` setter function of [add_argument()](#the-add_argument-method). When the command line is parsed, argument values will be checked, and an error message will be displayed if the argument was not one of the acceptable values:
 ```cpp
 auto parser = argparse::ArgumentParser();
 parser.add_argument("move").choices({ "rock", "paper", "scissors" });
@@ -1085,9 +1085,9 @@ untitled: error: argument move: invalid choice: 'fire' (choose from 'rock', 'pap
 Note:
 Passing a std::string to choices as ```choices("ABC")``` is equivalent to passing a container of characters: ```choices({ "A", "B", "C" })```.
 
-Formatted choices overrides the default metavar which is normally derived from dest. This is usually what you want because the user never sees the dest parameter. If this display isn’t desirable (perhaps because there are many choices), just specify an explicit [metavar](#metavar).
+Formatted choices override the default metavar which is normally derived from dest. This is usually what you want because the user never sees the dest parameter. If this display isn’t desirable (perhaps because there are many choices), just specify an explicit [metavar](#metavar).
 ### required
-In general, the argparse module assumes that flags like ```-f``` and ```--bar``` indicate optional arguments, which can always be omitted at the command line. To make an option required, ```true``` can be specified for the ```required``` setter function to [add_argument()](#the-add_argument-method):
+In general, the argparse module assumes that flags like ```-f``` and ```--bar``` indicate optional arguments, which can always be omitted at the command line. To make an option required, ```true``` can be specified for the ```required``` setter function of [add_argument()](#the-add_argument-method):
 ```cpp
 auto parser = argparse::ArgumentParser();
 parser.add_argument("--foo").required(true);
@@ -1275,7 +1275,7 @@ Handle value '1'
 Handle value ''
 Handle value ''
 ```
-Note: Empty strings converts to ```false``` and non-empty strings converts to ```true```.
+Note: Empty strings convert to ```false``` and non-empty strings convert to ```true```.
 ### format specifiers
 Supported Argument format specifiers:
 
@@ -1412,14 +1412,14 @@ Namespace(bacon=None, badger='WOOD')
 usage: PROG [-h] [-bacon BACON] [-badger BADGER]
 PROG: error: ambiguous option: '-ba' could match -bacon, -badger
 ```
-An error is produced for arguments that could produce more than one options. This feature can be disabled by setting [allow_abbrev](#allow_abbrev) to ```false```.
+An error is produced for arguments that could produce more than one option. This feature can be disabled by setting [allow_abbrev](#allow_abbrev) to ```false```.
 ### The Namespace object
 **class argparse::Namespace**
 
 Simple class used by default by [parse_args()](#the-parse_args-method) to create an object holding attributes and return it.
 To get attributes use ```get<T>(name)``` (returns T type value) or ```try_get<T>(name)``` (returns std::optional<T> type value, for C++17 and later) functions. To check if value exists before ```get``` calling, use ```exists(name)``` function.
 
-Note: ```exists(name)``` is ```true``` if any value was holded, otherwise it returns ```false``` and ```get<T>``` returns default value ```T()``` (if argument with name exists in Namespace) or throws an error (if Namespace don't have arguments with name); ```try_get<T>``` returns non ```std::nullopt``` value if any value was holded (exists = true), otherwise it returns ```std::nullopt``` (exists = false).
+Note: ```exists(name)``` is ```true``` if any value was held, otherwise it returns ```false``` and ```get<T>``` returns default value ```T()``` (if argument with name exists in Namespace) or throws an error (if Namespace doesn't have an arguments with that name); ```try_get<T>``` returns non ```std::nullopt``` value if any value was held (exists = true), otherwise it returns ```std::nullopt``` (exists = false).
 ```cpp
 auto parser = argparse::ArgumentParser(argc, argv);
 parser.add_argument("--foo").action("store_true").help("foo help");
@@ -1452,16 +1452,16 @@ Supported types:
 - containers (std::array (since C++11), std::deque, std::forward_list (since C++11), std::list, std::multiset, std::priority_queue, std::queue, std::set, std::stack, std::vector, std::unordered_multiset (since C++11), std::unordered_set (since C++11))
 - containers with std::pair/std::tuple (since C++11)
 - 2 dimensional containers
-- non-own std::span<std::string const>
+- non-owning std::span<std::string const>
 - mapped types (std::map, std::multimap, std::unordered_map (since C++11), std::unordered_multimap (since C++11))
 - std::pair
 - std::tuple (since C++11)
 - custom types and containers with custom types
 
 Note:
-- Namespace::try_get<> don't work with non-own C++17+ types and containers (std::string_view, std::span)
+- Namespace::try_get<> doesn't work with non-owning C++17+ types and containers (std::string_view, std::span)
 
-Example how to use custom type:
+Example of how to use custom type:
 ```cpp
 #include <iostream>
 
@@ -1558,7 +1558,7 @@ Namespace(foo=true, baz='Z')
 ```
 Note that the object returned by [parse_args()](#the-parse_args-method) will only contain attributes for the main parser and the subparser that was selected by the command line (and not any other subparsers). So in the example above, when the ```a``` command is specified, only the ```foo``` and ```bar``` attributes are present, and when the ```b``` command is specified, only the ```foo``` and ```baz``` attributes are present.
 
-Similarly, when a help message is requested from a subparser, only the help for that particular parser will be printed. The help message will not include parent parser or sibling parser messages. (A help message for each subparser command, however, can be given by supplying to the ```help``` setter function to add_parser() as above.)
+Similarly, when a help message is requested from a subparser, only the help for that particular parser will be printed. The help message will not include parent parser or sibling parser messages. (A help message for each subparser command, however, can be given by calling the ```help``` setter function of add_parser() as above.)
 ```cpp
 parser.parse_args({ "--help" });
 ```
@@ -1627,7 +1627,7 @@ std::cout << parser.parse_args({ "co", "bar" }) << std::endl;
 ```
 Namespace(foo='bar')
 ```
-```add_parser()``` supports also an additional ```deprecated``` argument, which allows to deprecate the subparser.
+```add_parser()``` supports also an additional ```deprecated``` argument, which allow to deprecate the subparser.
 ```cpp
 auto parser = argparse::ArgumentParser().prog("chicken");
 auto& subparsers = parser.add_subparsers();
@@ -1678,7 +1678,7 @@ args.func(args);
 2
 ((XYZYX))
 ```
-This way, you can let [parse_args()](#the-parse_args-method) do the job of calling the appropriate function after argument parsing is complete. Associating functions with actions like this is typically the easiest way to handle the different actions for each of your subparsers. However, if it is necessary to check the name of the subparser that was invoked, the ```dest``` setter function to the [add_subparsers()](#sub-commands) call will work:
+This way, you can let [parse_args()](#the-parse_args-method) do the job of calling the appropriate function after argument parsing is complete. Associating functions with actions like this is typically the easiest way to handle the different actions for each of your subparsers. However, if it is necessary to check the name of the subparser that was invoked, the ```dest``` setter function of the [add_subparsers()](#sub-commands) call will work:
 ```cpp
 auto parser = argparse::ArgumentParser();
 auto& subparsers = parser.add_subparsers().dest("subparser_name");
@@ -1969,12 +1969,7 @@ parser.register_type("hexadecimal integer", [] (std::string const& str, void* re
 parser.add_argument("--foo").type("hexadecimal integer");
 std::cout << parser.parse_args("--foo 0xFA").get<int>("foo") << std::endl;
 std::cout << parser.parse_args("--foo 1.2").get<int>("foo") << std::endl;
-
-
-
-parser.parse_args(['--foo', '1.2'])
-usage: PROG [-h] [--foo FOO]
-PROG: error: argument --foo: invalid 'hexadecimal integer' value: '1.2'
+```
 ```
 250
 terminate called after throwing an instance of 'argparse::TypeError'
